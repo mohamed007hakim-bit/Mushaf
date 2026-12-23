@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>المصحف</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مصحف">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0F4C3A">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:hafs;src:url(hafs.ttf)}
+:root{--bg:#EFE4CB;--paper:#FCF8EC;--ink:#1F2421;--green:#0F4C3A;--gold:#B8934A;--accent:#0F4C3A;--cream:#F3E3B8;color-scheme:light}
+.dark{--bg:#0B110F;--paper:#131C19;--ink:#E9DFC6;--green:#0A2E23;--gold:#C8A261;--accent:#D9B875;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--green);font-family:"Geeza Pro","Noto Naskh Arabic",serif}
+#app{height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+header,.band{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' opacity='.18'%3E%3Cpath transform='translate(5 5)' d='M12 1l3 5 6-1-1 6 3 3-5 2-1 6-5-3-5 3-1-6-5-2 3-3-1-6 6 1z' fill='%23B8934A'/%3E%3C/svg%3E");color:var(--cream);text-align:center;border-bottom:3px solid var(--gold)}
+header{padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;line-height:1.6}
+main{flex:1;min-height:0;margin:6px;border:12px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cdefs%3E%3Cpattern id='s' width='24' height='24' patternUnits='userSpaceOnUse'%3E%3Cpath d='M12 1l3 5 6-1-1 6 3 3-5 2-1 6-5-3-5 3-1-6-5-2 3-3-1-6 6 1z' fill='%23B8934A'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath fill='url(%23s)' d='M0 0h72v72H0zM24 24v24h24V24z' fill-rule='evenodd'/%3E%3C/svg%3E") 24 round;background:var(--paper);outline:2px solid var(--gold)}
+#page{height:100%;overflow-y:auto;border:1px solid var(--gold);padding:6px 10px 16px;touch-action:pan-y}
+.band{border:1px solid var(--gold);border-radius:8px;margin:8px 0;padding:6px;font-size:20px}
+.q{font-family:hafs;line-height:2;text-align:justify;text-align-last:right}
+.b{text-align:center;text-align-last:center}
+nav{display:flex;gap:6px;padding:6px}
+button{font:inherit;font-size:17px;min-height:48px;min-width:48px;border-radius:14px;border:1px solid var(--gold);background:var(--paper);color:var(--accent)}
+.w{flex:1}
+.full header,.full nav{display:none}
+.full main{margin-top:calc(env(safe-area-inset-top) + 4px)}
+#index{position:fixed;inset:0;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+[hidden]{display:none!important}
+#list{flex:1;overflow-y:auto;padding:6px 10px calc(env(safe-area-inset-bottom) + 10px)}
+#list button{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;padding:8px 12px;text-align:right;color:var(--ink);font-size:19px}
+#list i{font-style:normal;width:44px;height:44px;display:grid;place-items:center;background:var(--green);color:var(--cream);border:2px solid var(--gold);border-radius:12px;font-size:14px;flex:none}
+#list small{display:block;font-size:13px;color:var(--gold)}
+#tip{background:var(--green);color:var(--cream);padding:8px 12px;font-size:14px;text-align:center}
+</style></head><body>
+<div id="app">
+<header id="title">المصحف</header>
+<div id="tip" hidden>لتثبيت المصحف على الآيفون: زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية» (اضغط لإخفاء الرسالة)</div>
+<main><div id="page">جارٍ التحميل…</div></main>
+<nav><button class="w" id="open">الفهرس</button><button id="minus">أ−</button><button id="plus">أ+</button><button id="mode" aria-label="الوضع الليلي">☾</button><button class="w" id="full">ملء الشاشة</button></nav>
+</div>
+<div id="index" hidden><header>فهرس المصحف</header><nav><button class="w" id="ts">السور</button><button class="w" id="tj">الأجزاء</button><button id="close" aria-label="إغلاق">✕</button></nav><div id="list"></div></div>
+<script>
+const S=[["الفَاتِحة", 1, 7, true], ["البَقَرَة", 2, 286, false], ["آل عِمران", 50, 200, false], ["النِّسَاء", 77, 176, false], ["المَائدة", 106, 120, false], ["الأنعَام", 128, 165, true], ["الأعرَاف", 151, 206, true], ["الأنفَال", 177, 75, false], ["التوبَة", 187, 129, false], ["يُونس", 208, 109, true], ["هُود", 221, 123, true], ["يُوسُف", 235, 111, true], ["الرَّعد", 249, 43, false], ["إبراهِيم", 255, 52, true], ["الحِجر", 262, 99, true], ["النَّحل", 267, 128, true], ["الإسرَاء", 282, 111, true], ["الكَهف", 293, 110, true], ["مَريَم", 305, 98, true], ["طه", 312, 135, true], ["الأنبيَاء", 322, 112, true], ["الحج", 332, 78, false], ["المؤمنُون", 342, 118, true], ["النور", 350, 64, false], ["الفُرقَان", 359, 77, true], ["الشعراء", 367, 227, true], ["النَّمل", 377, 93, true], ["القَصَص", 385, 88, true], ["العَنكبُوت", 396, 69, true], ["الرُّوم", 404, 60, true], ["لُقمَان", 411, 34, true], ["السَّجدة", 415, 30, true], ["الأحزَاب", 418, 73, false], ["سَبإ", 428, 54, true], ["فَاطِر", 434, 45, true], ["يسٓ", 440, 83, true], ["الصَّافَات", 446, 182, true], ["صٓ", 453, 88, true], ["الزُّمَر", 458, 75, true], ["غَافِر", 467, 85, true], ["فُصِّلَت", 477, 54, true], ["الشُّورى", 483, 53, true], ["الزُّخرُف", 489, 89, true], ["الدُّخان", 496, 59, true], ["الجاثِية", 499, 37, true], ["الأحقَاف", 502, 35, true], ["مُحمد", 507, 38, false], ["الفَتح", 511, 29, false], ["الحُجُرَات", 515, 18, false], ["قٓ", 518, 45, true], ["الذَّاريَات", 520, 60, true], ["الطُّور", 523, 49, true], ["النَّجم", 526, 62, true], ["القَمَر", 528, 55, true], ["الرَّحمٰن", 531, 78, false], ["الوَاقِعة", 534, 96, true], ["الحدِيد", 537, 29, false], ["المُجَادلة", 542, 22, false], ["الحَشر", 545, 24, false], ["المُمتَحنَة", 549, 13, false], ["الصَّف", 551, 14, false], ["الجُمعَة", 553, 11, false], ["المُنَافِقُونَ", 554, 11, false], ["التغَابُن", 556, 18, false], ["الطَّلَاق", 558, 12, false], ["التَّحرِيم", 560, 12, false], ["المُلك", 562, 30, true], ["القَلَم", 564, 52, true], ["الحَاقة", 566, 52, true], ["المَعَارج", 568, 44, true], ["نُوح", 570, 28, true], ["الجِن", 572, 28, true], ["المُزمل", 574, 20, true], ["المُدثر", 575, 56, true], ["القِيَامة", 577, 40, true], ["الإنسَان", 578, 31, false], ["المُرسَلات", 580, 50, true], ["النَّبَإ", 582, 40, true], ["النَّازعَات", 583, 46, true], ["عَبَسَ", 585, 42, true], ["التَّكوير", 586, 29, true], ["الانفِطَار", 587, 19, true], ["المُطَففين", 587, 36, true], ["الانشِقَاق", 589, 25, true], ["البُرُوج", 590, 22, true], ["الطَّارق", 591, 17, true], ["الأعلى", 591, 19, true], ["الغَاشِية", 592, 26, true], ["الفَجر", 593, 30, true], ["البَلَد", 594, 20, true], ["الشَّمس", 595, 15, true], ["اللَّيل", 595, 21, true], ["الضُّحى", 596, 11, true], ["الشَّرح", 596, 8, true], ["التِّين", 597, 8, true], ["العَلَق", 597, 19, true], ["القَدر", 598, 5, true], ["البَينَة", 598, 8, false], ["الزَّلزَلة", 599, 8, false], ["العَاديَات", 599, 11, true], ["القَارعَة", 600, 11, true], ["التَّكاثُر", 600, 8, true], ["العَصر", 601, 3, true], ["الهُمَزة", 601, 9, true], ["الفِيل", 601, 5, true], ["قُرَيش", 602, 4, true], ["المَاعُون", 602, 7, true], ["الكَوثر", 602, 3, true], ["الكافِرون", 603, 6, true], ["النَّصر", 603, 3, false], ["المَسَد", 603, 5, true], ["الإخلَاص", 604, 4, true], ["الفَلَق", 604, 5, true], ["النَّاس", 604, 6, true]],J=[1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582],$=id=>document.getElementById(id);
+const get=(k,d)=>{try{return +(localStorage.getItem(k)??d)}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let pages={},page=get('page',1),size=get('size',24),basmala='';
+function render(top=true){
+ let h='',run='';const flush=()=>{if(run)h+=`<p class="q">${run}</p>`;run=''};
+ for(const [s,a,,t] of pages[page]){
+  if(a===1){flush();h+=`<div class="band">سورة ${S[s-1][0]}</div>`;if(s!==1&&s!==9)h+=`<p class="q b">${basmala}</p>`}
+  run+=t+' '}
+ flush();$('page').innerHTML=h;$('page').style.fontSize=size+'px';if(top)$('page').scrollTop=0;
+ $('title').innerHTML=`سورة ${S.filter(x=>x[1]<=page).pop()[0]}<br>الجزء ${J.filter(p=>p<=page).length} • صفحة ${page}`;
+}
+function go(p){page=Math.min(604,Math.max(1,p));set('page',page);render()}
+function zoom(v){size=Math.min(48,Math.max(18,v));set('size',size);$('page').style.fontSize=size+'px'}
+function theme(d){document.documentElement.classList.toggle('dark',!!d);$('mode').textContent=d?'☀':'☾';set('dark',d?1:0)}
+function index(juz){
+ $('list').innerHTML=(juz?J:S).map((x,i)=>`<button data-p="${juz?x:x[1]}"><i>${i+1}</i><span>${juz?'الجزء '+(i+1):'سورة '+x[0]}<small>${juz?'صفحة '+x:(x[3]?'مكية':'مدنية')+' • '+x[2]+' آية • صفحة '+x[1]}</small></span></button>`).join('');
+ $('list').scrollTop=0;$('index').hidden=false}
+$('open').onclick=()=>index(false);$('ts').onclick=()=>index(false);$('tj').onclick=()=>index(true);
+$('close').onclick=()=>$('index').hidden=true;
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){$('index').hidden=true;go(+b.dataset.p)}};
+$('plus').onclick=()=>zoom(size+2);$('minus').onclick=()=>zoom(size-2);
+$('mode').onclick=()=>theme(!get('dark',0));
+$('full').onclick=()=>$('app').classList.add('full');
+let x=0,y=0,dist=0,start=size,multi=false;
+const P=$('page'),gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+P.addEventListener('touchstart',e=>{const t=e.touches;if(t.length===1){x=t[0].clientX;y=t[0].clientY;multi=false}else{multi=true;dist=gap(t);start=size}},{passive:true});
+P.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();zoom(Math.round(start*gap(e.touches)/dist))}},{passive:false});
+P.addEventListener('touchend',e=>{if(multi||e.touches.length)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))go(page+(dx>0?1:-1))});
+P.onclick=()=>$('app').classList.toggle('full');
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(page+1);if(e.key==='ArrowRight')go(page-1)});
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+$('tip').hidden=!ios||navigator.standalone||!!get('tip',0);$('tip').onclick=()=>{$('tip').hidden=true;set('tip',1)};
+async function awake(){try{if(document.visibilityState==='visible')await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',awake);awake();
+theme(get('dark',0));
+fetch('quran.json').then(r=>r.json()).then(a=>{for(const r of a)(pages[r[2]]??=[]).push(r);basmala=pages[1][0][3].split('\u00a0')[0];render()})
+ .catch(()=>$('page').textContent='تعذر تحميل المصحف، تأكد من الإنترنت وأعد فتح الصفحة.');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
